@@ -13961,6 +13961,7 @@ function shadow(p, w, d, x, z) {
   );
   return ((q.rotation.x = -PI / 2), q);
 }
+let restDone = false, pendingMount = null;
 const models = [],
   fleets = [],
   hasProGriffin = onlineVehicles.some((id, i) => id === 2 && onlineKits[i] === 0),
@@ -13969,7 +13970,7 @@ const models = [],
 let driverId = hasProGriffin ? 2 : 0;
 const sameVehicle = () => spec[0].vehicle === spec[1].vehicle,
   seatName = (id) => (sameVehicle() ? (id ? "② " : "① ") : "") + spec[id].name,
-  modelBySlot = (n) => fleets[onlineKits[n]][onlineVehicles[n]],
+  modelBySlot = (n) => fleets[onlineKits[n]]?.[onlineVehicles[n]],
   spareBodies = [],
   templates = [];
 function secondBody(slot) {
@@ -14014,7 +14015,7 @@ async function loadModels(slots = null) {
     row[m.s.vehicle] = m;
   }
   for (const car2 of cars2.slice(2)) (car2.root.removeFromParent(), car2.light.removeFromParent());
-  (models.push(...cars2.slice(0, 2)), (vehicleBytes.length = vehicleAO.length = 0));
+  (models.length < 2 && models.push(...cars2.slice(0, 2)), slots || (vehicleBytes.length = vehicleAO.length = 0));
 }
 function batchBody(chassis, body, base) {
   const sources = group(chassis);
@@ -21693,7 +21694,7 @@ const modelLabel = [
     "原位拆件",
   ],
   providedSlots = /* @__PURE__ */ new Set([7, 8, 9, 15, 16, 17, 18, 19]),
-  selectedSlot = (id) => fleets[outfits[id]][id].slot,
+  selectedSlot = (id) => fleets[outfits[id]]?.[id]?.slot ?? 0,
   modelTitle = (n) => roster[onlineVehicles[n]].name + " · " + modelLabel[n],
   cardColors = [
     "#ff8453",
@@ -23147,7 +23148,11 @@ function loadLineup() {
   state === "home" && home();
 }
 function mountLineup(first, slots = null, opponent = rivals[first], preview = !1) {
-  const next = slots ? slots.map(modelBySlot) : [first, opponent].map((id) => fleets[outfits[id]][id]);
+  const next = slots ? slots.map(modelBySlot) : [first, opponent].map((id) => fleets[outfits[id]]?.[id]);
+  if (!next.every(Boolean)) {
+    if (!restDone) pendingMount = [first, slots, opponent, preview];
+    return;
+  }
   if (
     (next[0] === next[1] && (next[1] = secondBody(next[0].slot)),
     next.length === models.length && next.every((car2, i) => models[i] === car2))
@@ -24691,7 +24696,8 @@ async function warmBattle(online = !1) {
     (cin.t = config.cinema + config.wind),
     update(0),
     draw(0),
-    online || !platformLoader)
+    (online || !platformLoader) &&
+    [15, 16].every((s) => fleets[onlineKits[s]]?.[onlineVehicles[s]]))
   ) {
     (mountLineup(0, [15, 16], void 0, !0), resetCars(), faceOff(), (A.en = B.en = 100), startUlt(A), startUlt(B));
     for (const phase of [0.16, 1.13, 1.755, 1.93])
@@ -24835,7 +24841,7 @@ async function boot() {
   else {
     const bank = typeof soundBank > "u" ? Promise.resolve() : Engine.loadSoundBank(soundBank, mediaBytes, vehicleAO);
     (await Promise.all([
-      bank.then(() => loadModels()),
+      bank.then(() => loadModels([0, 1, 2])),
       ember.load(),
       windFX.load(),
       bank.then(() => lightValley()),
@@ -24854,6 +24860,15 @@ async function boot() {
       insertShot.prime(),
       await sound.prepare(),
       await loadingStage("赛场就绪", 1));
+    bank
+      .then(() => loadModels(vehicleBytes.map((_, i) => i).filter((i) => i > 2)))
+      .then(() => {
+        vehicleBytes.length = vehicleAO.length = 0;
+        restDone = true;
+        if (pendingMount) { const [a, b, c, d] = pendingMount; pendingMount = null; mountLineup(a, b, c, d); }
+        if (state === "home") syncLineup();
+      })
+      .catch((e) => { restDone = true; console.error(e); });
   }
   const linkedTrial = location.hash === "#relay" && typeof relayTrial < "u";
   if (
@@ -24947,7 +24962,7 @@ boot().catch((e) => {
     if (cheats.freeze) { foe.think = 1e9; foe.delay = 1e9; foe.v.set(0, 0, 0); foe.drive = 0; foe.hold = 0; }
     if (cheats.speed) { const sp = me.v.length(); if (sp < 52) me.v.multiplyScalar(1 + 1.1 * dt); }
   };
-  window.__cheatDebug = () => ({ state, mode, hpA: A.hp, cellA: A.cell, hpB: B.hp, live: live(), quality, dpr: DPR, shadowSize });
+  window.__cheatDebug = () => ({ state, mode, hpA: A.hp, cellA: A.cell, hpB: B.hp, live: live(), quality, dpr: DPR, shadowSize, fleetCount: fleets.flat().filter(Boolean).length, restDone });
   console.log('[外挂面板] 已加载：F4 显示/隐藏');
 })();
 
