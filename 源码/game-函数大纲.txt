@@ -1,0 +1,357 @@
+== classes ==
+
+== functions ==
+  113 loadGraphics
+  129 setShadowQuality
+  140 resize
+  174 mesh
+  185 cutForLifts
+  219 orb
+  223 ring
+  227 tube
+  230 geo
+  240 plaque
+  251 merge
+  269 cv
+  273 tex
+  294 maps
+  382 blob
+  664 blankSeries
+  672 roundRecord
+  698 freshCarStats
+  747 wallRadius
+  762 selectCourse
+  832 liftState
+  845 advanceLifts
+  852 padContact
+  856 crossLift
+  899 detour
+  930 postPhase
+  937 advancePylons
+  947 resolvePylons
+  984 routePylons
+ 1021 petalHeight
+ 1030 trackHeight
+ 1046 bankGradient
+ 1058 groundY
+ 1061 vaultClear
+ 1064 bankAbove
+ 1067 differentLevels
+ 1075 descend
+ 1084 jumpStep
+ 1125 bankPilot
+ 1167 cancelRush
+ 1171 cancelDrift
+ 1179 driverState
+ 1202 cutWave
+ 1205 stopMotor
+ 1212 breakPivot
+ 1215 driverPress
+ 1249 motorStep
+ 1276 pivotInput
+ 1325 advancePivot
+ 1428 buildStands
+ 1570 gateway
+ 1694 lightValley
+ 1715 tileRoof
+ 1762 house
+ 1786 cluster
+ 1826 foliage
+ 1934 floorMap
+ 2120 drift
+ 2153 foundryFinishes
+ 2337 fabricatedParts
+ 2387 prismGlass
+ 2408 buildPresses
+ 2532 cladGrandstand
+ 2624 equipSteelStands
+ 2681 liftGuideLight
+ 2725 brushSteel
+ 2766 cheeringLights
+ 3203 liftPose
+ 3238 displayVenue
+ 3286 liftHUD
+ 3339 liftRadar
+ 3888 bankAngle
+ 3892 bankPose
+ 6919 beetleWorkshop
+ 9455 bayNoise
+ 9458 treadFinish
+ 9531 finishLiftMetal
+ 9563 liftEnamel
+ 9665 fitBayPanels
+ 9683 wheelFire
+ 9862 shaftStudio
+ 9916 shaftDaylight
+ 9966 makeShaftBeacons
+10038 relayDip
+10064 laneLight
+10117 liftShot
+10123 readLift
+10452 nozzleFlame
+10560 wakeReflection
+10609 eclipseCorona
+10677 carExchange
+10680 strikerIndex
+10683 pressurePoint
+10687 striking
+10691 mantleRig
+10928 finishTigerRotor
+10962 specialMantle
+11835 duoMantle
+11846 impactPulse
+11857 iceField
+12094 lanceField
+12330 makePierceLens
+12480 bridgePose
+12498 wingSilk
+12827 teamMantle
+13123 longXiangRig
+13618 xiangLens
+13931 loft
+13953 shadow
+13975 secondBody
+13981 parseVehicle
+14008 loadModels
+14019 batchBody
+14043 buildCar
+14721 emit
+14737 burst
+14770 newWave
+14775 wave
+14794 recycleWave
+14802 skid
+14826 prepareDebris
+14852 kaboom
+14880 cleanFx
+14888 updateInstances
+14893 particles
+14960 filament
+15005 eclipseAvatar
+15259 edgeSilks
+15361 emberRig
+15830 resetPowers
+15842 seal
+15890 energyRibbon
+15983 auraRig
+16046 bindAuras
+16076 updateAuras
+16140 rotorEdge
+16291 goldenCurrent
+16429 dressSpirit
+16509 addSpiritWind
+16704 windRig
+17051 prepareWind
+17056 windLight
+17083 spend
+17097 runningCost
+17110 bladeFace
+17113 meetBlades
+17142 coast
+17153 energyResult
+17163 slipGuard
+17186 combatRate
+17195 offerRim
+17253 rimKey
+17269 releaseRim
+17272 tickRim
+17360 setupDriveDrill
+17418 newBeat
+17428 tryPull
+17441 addPressure
+17451 contestInput
+17462 sideEntry
+17469 braceEntry
+17490 braceQuality
+17501 frontalForce
+17506 lockCars
+17585 pressure
+17588 canShift
+17593 slideAlong
+17609 tickExchange
+17699 pullDrive
+17724 updateBalance
+17737 lateralImpact
+17776 drainBalance
+17782 checkTilt
+17795 saveTilt
+17811 tickPeril
+17828 pursueTilt
+17855 setupDrill
+17967 clearEdges
+17970 car
+18016 resetCars
+18045 driverHint
+18048 rush
+18068 drive
+18237 moveCar
+18278 zones
+18287 contact
+18314 score
+18337 clash
+18544 checkResult
+18577 settle
+18620 impactRate
+18635 physics
+18670 castingTarget
+18673 ultimateBlock
+18710 startUlt
+18763 timeline
+18864 decision
+18867 decide
+18998 ai
+19044 input
+19719 throwPlan
+19788 sampleThrow
+19831 prepareHull
+19852 supportHeight
+19861 poseFlight
+19911 catchImpact
+19925 updateThrows
+19979 throwCamera
+20018 ledgeCamera
+20033 progressMatch
+20042 displayResult
+20169 verdictCamera
+20181 drawRadar
+20243 roundHUD
+20382 contestHUD
+20481 driveHUD
+20546 driverHUD
+20907 unpackAsset
+21203 endEntrance
+21216 advanceEntrance
+21261 entryCamera
+21477 bindDriveControls
+21622 touchLabel
+22044 bindControls
+23055 menuViews
+23080 setMaterial
+23091 resetShowroomCars
+23099 home
+23125 saveLineup
+23133 loadLineup
+23149 mountLineup
+23173 syncLineup
+23189 selectKit
+23202 nextPreview
+23207 previewSeat
+23211 inspect
+23224 garageUI
+23230 modePick
+23284 setDualView
+23290 faceOff
+23294 begin
+23378 panel
+23389 pause
+23407 resume
+23416 setAI
+23419 practice
+23504 pickLevel
+23559 ownersFor
+23562 clearInputSources
+23566 down
+23571 pressCode
+23708 framePair
+23767 setCamera
+24121 renderCar
+24262 renderPower
+24279 HUD
+24409 update
+24547 draw
+24626 animate
+24641 loadingStage
+24651 warmBattle
+24783 warmPresentation
+24831 boot
+
+== top-level consts ==
+    1 onlineVehicles
+   21 rnd
+   37 scene
+   40 hdrAvailable
+   52 shock
+  105 aa
+  107 U
+  121 finishQuality
+  128 shadowReceivers
+  170 group
+  183 pitMask
+  212 basic
+  283 solar
+  286 shadowSize
+  291 rim
+  349 paintMap
+  395 soft
+  654 FLOOR
+  668 openArena
+  756 venueNames
+  765 LIFT
+  783 tireAxes
+  831 hasLifts
+  921 PYLON
+  929 hasPylons
+ 1006 BOWL
+ 1149 DRIVE
+ 1200 waveReady
+ 1345 standAtlas
+ 1639 terrain
+ 1845 crest
+ 1875 flagMat
+ 1911 paper
+ 1929 terraces
+ 2049 groundMap
+ 2107 warning
+ 2115 petalTint
+ 2826 steelCity
+ 3391 dunes
+ 3939 waterfall
+ 9419 broadcastBox
+10132 gantry
+10477 steelContact
+11740 duoFinishes
+13680 spec
+13964 models
+13970 sameVehicle
+14308 sound
+14715 hits
+14769 haloGeo
+14774 freeWaves
+14797 skidMat
+14811 hotSpot
+14813 shardShape
+14959 ax2
+15092 eclipse
+15827 ember
+16044 auras
+16057 mirrorRings
+16074 shard
+17050 windFX
+17059 ENERGY
+17184 RIM_TIME
+17394 useBreakApart
+17440 pressGapMs
+17911 DT
+17959 keys
+17962 inSquad
+18015 live
+18042 say
+18858 pilots
+19859 flipQuaternion
+20623 victory
+20917 insertShot
+21201 prologueSeconds
+21306 contactView
+21667 modelLabel
+22481 twinEntry
+23027 debugShapes
+23041 normalGuide
+23043 look
+23079 originalMaterial
+23097 inRelayTrial
+23124 lineupStorage
+23553 inputSources
+23661 upKey
+23704 driveControls
+23706 pairAxis
+24407 plumePoint
