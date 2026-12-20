@@ -24894,7 +24894,7 @@ boot().catch((e) => {
     ['onehit', '一击必杀'], ['speed', '极速'], ['slow', '子弹时间'], ['freeze', '冻结对手'],
   ];
   panel.innerHTML =
-    '<b style="letter-spacing:.1em;color:#ffb84a">本地娱乐 · 外挂</b>' +
+    '<div style="display:flex;justify-content:space-between;align-items:center"><b style="letter-spacing:.1em;color:#ffb84a">本地娱乐 · 外挂</b><button id="__cheatClose" style="background:none;border:0;color:#ffb84a;font-size:16px;line-height:1;cursor:pointer">×</button></div>' +
     rows.map(([k, label]) => `<label style="display:block;cursor:pointer"><input type="checkbox" data-c="${k}" style="accent-color:#ffa42e"> ${label}</label>`).join('') +
     '<button id="__cheatAll" style="margin-top:5px;width:100%;background:#ffa42e;color:#251205;border:0;padding:3px;font-weight:bold;cursor:pointer">全部开启</button>' +
     '<div style="margin-top:4px;color:#9c8f85;font-size:10px">F4 显示 / 隐藏</div>';
@@ -24906,11 +24906,18 @@ boot().catch((e) => {
   const sync = () => inputs.forEach((el) => { cheats[el.dataset.c] = el.checked; });
   inputs.forEach((el) => (el.onchange = sync));
   document.getElementById('__cheatAll').onclick = () => { inputs.forEach((el) => (el.checked = true)); sync(); };
+  const pill = document.createElement('button');
+  pill.textContent = '外挂';
+  pill.style.cssText = 'position:fixed;right:10px;bottom:10px;z-index:80;background:#ffa42e;color:#251205;border:0;border-radius:14px;padding:4px 11px;font:bold 11px "Microsoft YaHei";cursor:pointer;display:none';
+  document.body.appendChild(pill);
+  const setPanel = (open) => { panel.style.display = open ? 'block' : 'none'; pill.style.display = open ? 'none' : 'block'; };
+  document.getElementById('__cheatClose').onclick = () => setPanel(false);
+  pill.onclick = () => setPanel(true);
 
   window.addEventListener('keydown', (e) => {
     if (e.code === 'F4') {
       e.preventDefault(); e.stopPropagation();
-      panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+      setPanel(panel.style.display === 'none');
     }
   }, true);
 
@@ -24963,7 +24970,7 @@ boot().catch((e) => {
     hud.innerHTML =
       `<b style="letter-spacing:.14em;color:#ffb84a">副本 · 第 ${dungeon.wave} 层${isBoss() ? ' · BOSS' : ''}</b>` +
       `<div style="color:#d9c9ff">${dungeon.mutators.map((m) => m.name).join(' · ')}</div>` +
-      `<div style="font-size:10px;color:#9c8f85">最远 ${dungeon.best} 层${note ? ' · ' + note : ''}</div>`;
+      `<div style="font-size:10px;color:#9c8f85">最远 ${Math.max(dungeon.best, dungeon.wave)} 层${note ? ' · ' + note : ''}</div>`;
   }
   function pickMutators() {
     const count = Math.min(3, 1 + Math.floor((dungeon.wave - 1) / 3));
