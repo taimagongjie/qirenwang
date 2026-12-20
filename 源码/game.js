@@ -116,7 +116,7 @@ function loadGraphics() {
     const saved = localStorage.getItem(graphicsKey);
     if (["0", "1", "2"].includes(saved)) return Number(saved);
   } catch {}
-  return 2;
+  return mobileRender ? 1 : 2;
 }
 const finishQuality = { value: loadGraphics() };
 let quality = finishQuality.value,
@@ -147,7 +147,7 @@ function resize() {
     (DPR =
       min(
         window.devicePixelRatio || 1,
-        (phoneApp ? [0.85, 1.35, 1.75] : [0.75, 1.2, 2])[quality],
+        (phoneApp ? [0.85, 1.35, 1.75] : mobileRender ? [0.75, 1.2, 1.5] : [0.75, 1.2, 2])[quality],
         sqrt(
           (phoneApp ? [4e5, 76e4, 132e4] : mobileRender ? [54e4, 96e4, 192e4] : [8e5, 165e4, 52e5])[quality] / W / H,
         ),
@@ -24913,6 +24913,19 @@ boot().catch((e) => {
   const setPanel = (open) => { panel.style.display = open ? 'block' : 'none'; pill.style.display = open ? 'none' : 'block'; };
   document.getElementById('__cheatClose').onclick = () => setPanel(false);
   pill.onclick = () => setPanel(true);
+  const qualityRow = document.createElement('div');
+  qualityRow.style.cssText = 'display:flex;gap:4px;margin-top:5px';
+  qualityRow.innerHTML = '<button data-q="0" style="flex:1;background:#2a2024;color:#d9c9b8;border:1px solid #5a4a3a;padding:2px;font-size:10px;cursor:pointer">流畅</button><button data-q="1" style="flex:1;background:#2a2024;color:#d9c9b8;border:1px solid #5a4a3a;padding:2px;font-size:10px;cursor:pointer">均衡</button><button data-q="2" style="flex:1;background:#2a2024;color:#d9c9b8;border:1px solid #5a4a3a;padding:2px;font-size:10px;cursor:pointer">高画质</button>';
+  panel.insertBefore(qualityRow, document.getElementById('__cheatAll'));
+  qualityRow.querySelectorAll('button').forEach((b) => (b.onclick = () => {
+    quality = +b.dataset.q;
+    finishQuality.value = quality;
+    const sel = document.getElementById('quality');
+    if (sel) sel.selectedIndex = quality;
+    try { localStorage.setItem(graphicsKey, String(quality)); } catch {}
+    resize();
+  }));
+  if (mobileRender) setPanel(false);
 
   window.addEventListener('keydown', (e) => {
     if (e.code === 'F4') {
