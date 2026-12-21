@@ -14012,9 +14012,11 @@ async function loadModels(slots = null) {
   for (const m of cars2) {
     const row = fleets[(_a = onlineKits[m.slot])] ?? (fleets[_a] = []);
     if (row[m.s.vehicle]) throw Error("同车同外观重复登记");
-    row[m.s.vehicle] = m;
+    (row[m.s.vehicle] = m), prepareDebris(m), prepareHull(m);
   }
-  for (const car2 of cars2.slice(2)) (car2.root.removeFromParent(), car2.light.removeFromParent());
+  const keep = models.length < 2 ? 2 : 0;
+  for (const [i, car2] of cars2.entries())
+    i >= keep && (car2.root.removeFromParent(), car2.light.removeFromParent());
   (models.length < 2 && models.push(...cars2.slice(0, 2)), slots || (vehicleBytes.length = vehicleAO.length = 0));
 }
 function batchBody(chassis, body, base) {
@@ -24841,7 +24843,7 @@ async function boot() {
   else {
     const bank = typeof soundBank > "u" ? Promise.resolve() : Engine.loadSoundBank(soundBank, mediaBytes, vehicleAO);
     (await Promise.all([
-      bank.then(() => loadModels([0, 1, 2])),
+      bank.then(() => loadModels([0, 1, 2, 6])),
       ember.load(),
       windFX.load(),
       bank.then(() => lightValley()),
@@ -24849,7 +24851,6 @@ async function boot() {
       stadium.load(),
     ]),
       steelCity.light());
-    for (const m of fleets.flat()) (prepareDebris(m), prepareHull(m));
     (phoneApp && !quality && setShadowQuality(),
       pickLevel(config.level),
       displayVenue(chosenVenue),
@@ -24861,12 +24862,17 @@ async function boot() {
       await sound.prepare(),
       await loadingStage("赛场就绪", 1));
     bank
-      .then(() => loadModels(vehicleBytes.map((_, i) => i).filter((i) => i > 2)))
+      .then(() => loadModels(vehicleBytes.map((_, i) => i).filter((i) => i > 2 && i !== 6)))
       .then(() => {
         vehicleBytes.length = vehicleAO.length = 0;
         restDone = true;
-        if (pendingMount) { const [a, b, c, d] = pendingMount; pendingMount = null; mountLineup(a, b, c, d); }
+        if (pendingMount) {
+          const [a, b, c, d] = pendingMount;
+          pendingMount = null;
+          if (state === "home" || state === "garage") mountLineup(a, b, c, d);
+        }
         if (state === "home") syncLineup();
+        else if (state === "garage") garageUI();
       })
       .catch((e) => { restDone = true; console.error(e); });
   }
@@ -24896,56 +24902,142 @@ boot().catch((e) => {
   const cheats = { energy: false, ult: false, god: false, onehit: false, speed: false, slow: false, freeze: false };
   window.__cheats = cheats;
 
+  const isTouch = mobileRender || matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0;
+  const style = document.createElement('style');
+  style.id = '__cheatStyle';
+  style.textContent = `
+#__cheatPanel{position:fixed;right:10px;bottom:10px;z-index:90;width:216px;box-sizing:border-box;background:#120d14ee;border:1px solid #ffb84a88;border-radius:8px;padding:10px 12px;font:13px/1.5 "Microsoft YaHei","PingFang SC",sans-serif;color:#ffe6bd;user-select:none;-webkit-user-select:none;backdrop-filter:blur(6px);max-height:calc(100vh - 20px);overflow-y:auto;touch-action:pan-y;box-shadow:0 6px 22px #0009}
+#__cheatPanel.__touch{left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:min(320px,calc(100vw - 24px));max-height:calc(100vh - 24px);padding:12px 14px;font-size:14px}
+#__cheatPanel .__cHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+#__cheatPanel .__cHead b{letter-spacing:.1em;color:#ffb84a;font-size:1.05em}
+#__cheatPanel .__cClose{width:34px;height:34px;display:grid;place-items:center;background:#2a1e22;border:1px solid #ffb84a66;border-radius:50%;color:#ffcf7e;font:400 20px/1 Arial;cursor:pointer;padding:0}
+#__cheatPanel .__cRow{display:flex;align-items:center;gap:10px;min-height:34px;padding:1px 0;cursor:pointer;color:#ffe6bd}
+#__cheatPanel.__touch .__cRows{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}
+#__cheatPanel.__touch .__cRow{min-height:38px}
+#__cheatPanel .__cRow input{width:19px;height:19px;flex:none;margin:0;accent-color:#ffa42e}
+#__cheatPanel .__cQ{display:flex;align-items:center;gap:5px;margin-top:7px}
+#__cheatPanel .__cQ span{color:#9c8f85;font-size:.8em;margin-right:1px;flex:none}
+#__cheatPanel .__cQ button{flex:1;min-height:32px;background:#2a2024;color:#d9c9b8;border:1px solid #5a4a3a;border-radius:4px;padding:3px 2px;font:bold 12px/1.2 "Microsoft YaHei","PingFang SC",sans-serif;cursor:pointer}
+#__cheatPanel .__cQ button.on{background:#f3a640;color:#211000;border-color:#ffe0a3}
+#__cheatPanel .__cAct{width:100%;margin-top:8px;min-height:36px;background:#ffa42e;color:#251205;border:0;border-radius:5px;padding:5px;font:bold 13px/1.2 "Microsoft YaHei","PingFang SC",sans-serif;cursor:pointer}
+#__cheatPanel.__touch .__cAct{min-height:40px;font-size:14px}
+#__cheatPanel #__dungeonStart{width:100%;min-height:36px;background:#7a3cff;color:#fff;border:0;border-radius:5px;padding:5px;font:bold 13px/1.2 "Microsoft YaHei","PingFang SC",sans-serif;cursor:pointer}
+#__cheatPanel.__touch #__dungeonStart{min-height:40px;font-size:14px}
+#__cheatPanel .__cHint{margin-top:6px;color:#9c8f85;font-size:11px;text-align:center}
+#__cheatPill{position:fixed;z-index:91;display:none;min-width:52px;min-height:40px;padding:6px 12px;background:#ffa42e;color:#251205;border:1px solid #ffe0a3;border-radius:20px;font:bold 13px/1 "Microsoft YaHei","PingFang SC",sans-serif;cursor:pointer;box-shadow:0 4px 14px #0008;touch-action:none}
+`;
+  document.head.appendChild(style);
+
   const panel = document.createElement('div');
   panel.id = '__cheatPanel';
-  panel.style.cssText = [
-    'position:fixed', 'right:10px', 'bottom:10px', 'z-index:80', 'width:178px',
-    'background:#120d14e8', 'border:1px solid #ffb84a88', 'border-radius:6px',
-    'padding:8px 10px', 'font:12px/1.75 "Microsoft YaHei",sans-serif', 'color:#ffe6bd',
-    'user-select:none', 'backdrop-filter:blur(6px)',
-  ].join(';');
+  if (isTouch) panel.classList.add('__touch');
   const rows = [
     ['energy', '无限能源'], ['ult', '绝招常满'], ['god', '不死之身'],
     ['onehit', '一击必杀'], ['speed', '极速'], ['slow', '子弹时间'], ['freeze', '冻结对手'],
   ];
   panel.innerHTML =
-    '<div style="display:flex;justify-content:space-between;align-items:center"><b style="letter-spacing:.1em;color:#ffb84a">本地娱乐 · 外挂</b><button id="__cheatClose" style="background:none;border:0;color:#ffb84a;font-size:16px;line-height:1;cursor:pointer">×</button></div>' +
-    rows.map(([k, label]) => `<label style="display:block;cursor:pointer"><input type="checkbox" data-c="${k}" style="accent-color:#ffa42e"> ${label}</label>`).join('') +
-    '<button id="__cheatAll" style="margin-top:5px;width:100%;background:#ffa42e;color:#251205;border:0;padding:3px;font-weight:bold;cursor:pointer">全部开启</button>' +
-    '<div style="margin-top:4px;color:#9c8f85;font-size:10px">F4 显示 / 隐藏</div>';
+    '<div class="__cHead"><b>本地娱乐 · 外挂</b><button id="__cheatClose" type="button" class="__cClose" aria-label="关闭外挂面板">×</button></div>' +
+    '<div class="__cRows">' +
+    rows.map(([k, label]) => `<label class="__cRow"><input type="checkbox" data-c="${k}"> <span>${label}</span></label>`).join('') +
+    '</div>' +
+    '<div class="__cQ"><span>画质</span><button type="button" data-q="0">流畅</button><button type="button" data-q="1">均衡</button><button type="button" data-q="2">高画质</button></div>' +
+    '<button id="__cheatAll" type="button" class="__cAct">全部开启</button>' +
+    `<div class="__cHint">${isTouch ? '按住「外挂」悬浮按钮可拖动' : 'F4 显示 / 隐藏'}</div>`;
   document.body.appendChild(panel);
   panel.addEventListener('keydown', (e) => e.stopPropagation());
   panel.addEventListener('keyup', (e) => e.stopPropagation());
 
   const inputs = [...panel.querySelectorAll('input[data-c]')];
   const sync = () => inputs.forEach((el) => { cheats[el.dataset.c] = el.checked; });
-  inputs.forEach((el) => (el.onchange = sync));
-  document.getElementById('__cheatAll').onclick = () => { inputs.forEach((el) => (el.checked = true)); sync(); };
+  const allBtn = document.getElementById('__cheatAll');
+  const refreshAll = () => { allBtn.textContent = inputs.every((el) => el.checked) ? '全部关闭' : '全部开启'; };
+  inputs.forEach((el) => (el.onchange = () => { sync(); refreshAll(); }));
+  allBtn.onclick = () => {
+    const on = !inputs.every((el) => el.checked);
+    inputs.forEach((el) => (el.checked = on));
+    sync();
+    refreshAll();
+  };
+
   const pill = document.createElement('button');
+  pill.id = '__cheatPill';
+  pill.type = 'button';
   pill.textContent = '外挂';
-  pill.style.cssText = 'position:fixed;right:10px;bottom:10px;z-index:80;background:#ffa42e;color:#251205;border:0;border-radius:14px;padding:4px 11px;font:bold 11px "Microsoft YaHei";cursor:pointer;display:none';
+  if (isTouch) {
+    pill.style.right = '8px';
+    if (innerHeight > innerWidth) pill.style.bottom = '16%';
+    else pill.style.top = '30%';
+  } else {
+    pill.style.right = '10px';
+    pill.style.bottom = '10px';
+  }
   document.body.appendChild(pill);
-  const setPanel = (open) => { panel.style.display = open ? 'block' : 'none'; pill.style.display = open ? 'none' : 'block'; };
+
+  let panelOpen = !isTouch;
+  const setPanel = (open) => {
+    panelOpen = open;
+    panel.style.display = open ? 'block' : 'none';
+    pill.style.display = open ? 'none' : 'block';
+  };
+  setPanel(panelOpen);
+  window.__cheatSetPanel = setPanel;
   document.getElementById('__cheatClose').onclick = () => setPanel(false);
-  pill.onclick = () => setPanel(true);
-  const qualityRow = document.createElement('div');
-  qualityRow.style.cssText = 'display:flex;gap:4px;margin-top:5px';
-  qualityRow.innerHTML = '<button data-q="0" style="flex:1;background:#2a2024;color:#d9c9b8;border:1px solid #5a4a3a;padding:2px;font-size:10px;cursor:pointer">流畅</button><button data-q="1" style="flex:1;background:#2a2024;color:#d9c9b8;border:1px solid #5a4a3a;padding:2px;font-size:10px;cursor:pointer">均衡</button><button data-q="2" style="flex:1;background:#2a2024;color:#d9c9b8;border:1px solid #5a4a3a;padding:2px;font-size:10px;cursor:pointer">高画质</button>';
-  panel.insertBefore(qualityRow, document.getElementById('__cheatAll'));
-  qualityRow.querySelectorAll('button').forEach((b) => (b.onclick = () => {
+
+  let drag = null;
+  pill.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    const r = pill.getBoundingClientRect();
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, left: r.left, top: r.top, moved: false };
+    try { pill.setPointerCapture(e.pointerId); } catch {}
+  });
+  pill.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 8) return;
+    drag.moved = true;
+    const left = Math.min(Math.max(0, drag.left + dx), innerWidth - pill.offsetWidth);
+    const top = Math.min(Math.max(0, drag.top + dy), innerHeight - pill.offsetHeight);
+    pill.style.left = left + 'px';
+    pill.style.top = top + 'px';
+    pill.style.right = 'auto';
+    pill.style.bottom = 'auto';
+  });
+  const endDrag = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const tap = !drag.moved;
+    drag = null;
+    if (tap) setPanel(true);
+  };
+  pill.addEventListener('pointerup', endDrag);
+  pill.addEventListener('pointercancel', () => { drag = null; });
+  pill.addEventListener('click', (e) => e.preventDefault());
+  pill.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setPanel(true); }
+  });
+  pill.addEventListener('keyup', (e) => e.stopPropagation());
+  document.addEventListener('pointerdown', (e) => {
+    if (panelOpen && !panel.contains(e.target) && e.target !== pill) setPanel(false);
+  }, true);
+
+  const qualityRow = panel.querySelector('.__cQ');
+  const qualityBtns = [...qualityRow.querySelectorAll('button[data-q]')];
+  const markQuality = () => qualityBtns.forEach((b) => b.classList.toggle('on', +b.dataset.q === quality));
+  qualityBtns.forEach((b) => (b.onclick = () => {
     quality = +b.dataset.q;
     finishQuality.value = quality;
     const sel = document.getElementById('quality');
     if (sel) sel.selectedIndex = quality;
     try { localStorage.setItem(graphicsKey, String(quality)); } catch {}
+    markQuality();
     resize();
   }));
-  if (mobileRender) setPanel(false);
+  markQuality();
 
   window.addEventListener('keydown', (e) => {
     if (e.code === 'F4') {
       e.preventDefault(); e.stopPropagation();
-      setPanel(panel.style.display === 'none');
+      setPanel(!panelOpen);
     }
   }, true);
 
@@ -25088,10 +25180,22 @@ boot().catch((e) => {
   // ---------- 入口按钮 ----------
   const panel = document.getElementById('__cheatPanel');
   const btn = document.createElement('button');
+  btn.id = '__dungeonStart';
+  btn.type = 'button';
   btn.textContent = '副本模式 · 开始';
-  btn.style.cssText = 'margin-top:5px;width:100%;background:#7a3cff;color:#fff;border:0;padding:3px;font-weight:bold;cursor:pointer';
-  btn.onclick = () => { startDungeon(); btn.textContent = '副本进行中…'; setTimeout(() => (btn.textContent = '副本模式 · 开始'), 1500); };
-  panel && panel.appendChild(btn);
+  const hint = panel?.querySelector('.__cHint');
+  if (hint) {
+    const box = document.createElement('div');
+    box.style.cssText = 'display:flex;margin-top:8px';
+    box.appendChild(btn);
+    panel.insertBefore(box, hint);
+  } else panel?.appendChild(btn);
+  btn.onclick = () => {
+    startDungeon();
+    btn.textContent = '副本进行中…';
+    setTimeout(() => (btn.textContent = '副本模式 · 开始'), 1500);
+    window.__cheatSetPanel?.(false);
+  };
 
   for (const [id, action] of [['restart', () => progressMatch()], ['quit', () => home()], ['leave', () => home()]]) {
     const el = document.getElementById(id);
