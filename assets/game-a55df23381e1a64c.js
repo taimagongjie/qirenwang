@@ -24975,12 +24975,35 @@ boot().catch((e) => {
     pill.style.right = '8px';
     pill.style.top = (window.innerHeight > window.innerWidth ? 40 : 28) + '%';
   }
+  const placePill = (x, y) => {
+    const r = pill.getBoundingClientRect();
+    const maxX = Math.max(4, window.innerWidth - r.width - 4);
+    const maxY = Math.max(4, window.innerHeight - r.height - 4);
+    pill.style.left = Math.min(Math.max(4, x), maxX) + 'px';
+    pill.style.top = Math.min(Math.max(4, y), maxY) + 'px';
+    pill.style.right = 'auto';
+    pill.style.bottom = 'auto';
+  };
+  const keepPillInView = () => {
+    if (pill.style.display === 'none') return;
+    const r = pill.getBoundingClientRect();
+    if (r.left < 4 || r.top < 4 || r.right > window.innerWidth - 4 || r.bottom > window.innerHeight - 4) placePill(r.left, r.top);
+  };
+  const scheduleKeep = () => {
+    keepPillInView();
+    requestAnimationFrame(keepPillInView);
+    setTimeout(keepPillInView, 150);
+  };
+  window.addEventListener('resize', scheduleKeep);
+  window.addEventListener('orientationchange', scheduleKeep);
+  window.visualViewport?.addEventListener('resize', scheduleKeep);
 
   let panelOpen = false;
   const setPanel = (open) => {
     panelOpen = open;
     panel.style.display = open ? 'block' : 'none';
     pill.style.display = open ? 'none' : 'block';
+    if (!open) keepPillInView();
   };
   document.getElementById('__cheatClose').onclick = () => setPanel(false);
   document.addEventListener('pointerdown', (e) => {
@@ -24998,19 +25021,14 @@ boot().catch((e) => {
     if (!drag || drag.id !== e.pointerId) return;
     if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 6) return;
     drag.moved = true;
-    const r = pill.getBoundingClientRect();
-    const x = Math.min(Math.max(4, e.clientX - drag.dx), window.innerWidth - r.width - 4);
-    const y = Math.min(Math.max(4, e.clientY - drag.dy), window.innerHeight - r.height - 4);
-    pill.style.left = x + 'px';
-    pill.style.top = y + 'px';
-    pill.style.right = 'auto';
-    pill.style.bottom = 'auto';
+    placePill(e.clientX - drag.dx, e.clientY - drag.dy);
   });
   const endDrag = (e) => {
     if (!drag || drag.id !== e.pointerId) return;
     const moved = drag.moved;
     drag = null;
-    if (!moved) setPanel(true);
+    if (moved) keepPillInView();
+    else setPanel(true);
   };
   pill.addEventListener('pointerup', endDrag);
   pill.addEventListener('pointercancel', () => { drag = null; });
@@ -25025,9 +25043,11 @@ boot().catch((e) => {
     }
   }, true);
 
+  let pillCheck = 0;
   const origUpdate = update;
   update = function (dt) {
     origUpdate(cheats.slow ? dt * 0.35 : dt);
+    if ((pillCheck += dt) > 0.5) { pillCheck = 0; keepPillInView(); }
     if (!live()) return;
     const me = cars[localSeat()] || A;
     const foe = opponentOf(me) || B;
