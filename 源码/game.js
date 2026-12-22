@@ -659,7 +659,7 @@ const FLOOR = -4.25,
     ring: { name: "擂台赛", goal: "单局出界赛。把对手撞下擂台，落地即胜。" },
     hp: { name: "激斗赛", goal: "护栏升起。击翻、击破或迫使对手耗尽能源停驶。" },
     practice: { name: "练习场", goal: "P 机动训练　T 贴边反击　X 正面对顶　M 卸力" },
-    dungeon: { name: "无尽试炼", goal: "无尽层数，每层随机词条，每 5 层出现 BOSS。点击「开始试炼」从第 1 层开始。" },
+    dungeon: { name: "无尽试炼", goal: "无尽挑战：每层随机词条，每 5 层 BOSS。" },
   },
   levelNames = ["初遇", "标准", "劲敌"];
 function blankSeries() {
@@ -24907,7 +24907,7 @@ boot().catch((e) => {
   const cheats = { energy: false, ult: false, god: false, onehit: false, speed: false, slow: false, freeze: false };
   window.__cheats = cheats;
 
-  const isTouch = matchMedia('(pointer:coarse)').matches || matchMedia('(hover:none)').matches || (navigator.maxTouchPoints || 0) > 0;
+  const isTouch = matchMedia('(pointer:coarse)').matches || (navigator.maxTouchPoints || 0) > 0;
   const style = document.createElement('style');
   style.id = '__cheatStyle';
   style.textContent = [
@@ -24930,7 +24930,7 @@ boot().catch((e) => {
     '#__cheatTip{margin-top:5px;color:#9c8f85;font-size:10px;text-align:center}',
     '#__cheatPill{position:fixed;z-index:90;box-sizing:border-box;background:#ffa42e;color:#251205;border:0;border-radius:14px;padding:0;font:bold 13px "Microsoft YaHei",sans-serif;cursor:pointer;display:none;box-shadow:0 3px 12px #0009;touch-action:none;user-select:none;-webkit-user-select:none}',
     '#__cheatPill.__touch{width:52px;height:40px;font-size:13px}',
-    '#__cheatPill:not(.__touch){right:10px;bottom:10px;padding:4px 11px;font-size:11px}',
+    '#__cheatPill:not(.__touch){right:10px;bottom:10px;padding:6px 13px;font-size:12px}',
   ].join('\n');
   document.head.appendChild(style);
 
@@ -24947,7 +24947,7 @@ boot().catch((e) => {
     rows.map(([k, label]) => `<label class="__cheatRow"><input type="checkbox" data-c="${k}">${label}</label>`).join('') +
     '</div>' +
     '<button type="button" id="__cheatAll">全部开启</button>' +
-    `<div id="__cheatTip">${isTouch ? '按住「外挂」悬浮按钮可拖动 · 点面板外收起' : 'F4 显示 / 隐藏'}</div>`;
+    `<div id="__cheatTip">${isTouch ? '按住「外挂」悬浮按钮可拖动 · 点面板外收起' : '点击「外挂」或按 F4 开关 · 点面板外收起'}</div>`;
   document.body.appendChild(panel);
   panel.addEventListener('keydown', (e) => e.stopPropagation());
   panel.addEventListener('keyup', (e) => e.stopPropagation());
@@ -25019,7 +25019,7 @@ boot().catch((e) => {
   });
   pill.addEventListener('pointermove', (e) => {
     if (!drag || drag.id !== e.pointerId) return;
-    if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 6) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 10) return;
     drag.moved = true;
     placePill(e.clientX - drag.dx, e.clientY - drag.dy);
   });
@@ -25034,7 +25034,7 @@ boot().catch((e) => {
   pill.addEventListener('pointercancel', () => { drag = null; });
   pill.addEventListener('click', (e) => e.preventDefault());
 
-  setPanel(!isTouch);
+  setPanel(false);
 
   window.addEventListener('keydown', (e) => {
     if (e.code === 'F4') {
@@ -25086,7 +25086,7 @@ boot().catch((e) => {
   // ---------- HUD ----------
   const hud = document.createElement('div');
   hud.id = '__dungeonHUD';
-  hud.style.cssText = 'position:fixed;left:50%;top:9.6%;transform:translateX(-50%);z-index:45;pointer-events:none;text-align:center;font:12px/1.5 "Microsoft YaHei",sans-serif;color:#ffe6bd;text-shadow:0 1px 4px #000;display:none;white-space:nowrap';
+  hud.style.cssText = 'position:fixed;left:50%;top:max(15%,62px);transform:translateX(-50%);z-index:45;pointer-events:none;text-align:center;font:12px/1.5 "Microsoft YaHei",sans-serif;color:#ffe6bd;text-shadow:0 1px 4px #000;display:none;white-space:nowrap';
   document.body.appendChild(hud);
   function paintHUD(note = '') {
     if (!dungeon.active) { hud.style.display = 'none'; return; }
@@ -25111,6 +25111,7 @@ boot().catch((e) => {
   function startDungeon() {
     if (dungeon.active) return;
     (dungeon.active = true), (dungeon.wave = 1), (dungeon.hp = 100);
+    pending = false; scoreWait = 0;
     pickMutators();
     if (state === 'home') modePick('dungeon');
     begin();
@@ -25118,7 +25119,7 @@ boot().catch((e) => {
   }
   function endDungeon() {
     if (!dungeon.active) return;
-    dungeon.active = false;
+    dungeon.active = false; pending = false; scoreWait = 0;
     dungeon.best = Math.max(dungeon.best, dungeon.wave);
     try { localStorage.setItem('blade.dungeon.best', String(dungeon.best)); } catch {}
     paintHUD();
